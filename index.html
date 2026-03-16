@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pay Club Tracker - Manage monthly contributions, loans, and interests">
+    <meta name="theme-color" content="#2c3e50">
+    <title>Pay Club Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%232c3e50' width='192' height='192'/><text x='50%' y='50%' font-size='96' fill='white' text-anchor='middle' dy='.3em'>₹</text></svg>">
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <h1>💰 Pay Club Tracker</h1>
+            <p class="subtitle">Tontine Management System</p>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="dashboard">Dashboard</button>
+            <button class="nav-tab" data-tab="members">Members</button>
+            <button class="nav-tab" data-tab="contributions">Contributions</button>
+            <button class="nav-tab" data-tab="loans">Loans</button>
+            <button class="nav-tab" data-tab="reports">Reports</button>
+        </nav>
+
+        <main class="main-content">
+            <!-- DASHBOARD TAB -->
+            <section id="dashboard" class="tab-content active">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <h3>Total Members</h3>
+                        <p class="stat-value" id="totalMembers">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Contributions</h3>
+                        <p class="stat-value" id="totalContributions">₹0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Loans</h3>
+                        <p class="stat-value" id="totalLoans">₹0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Interest</h3>
+                        <p class="stat-value" id="totalInterest">₹0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Missed Contributions</h3>
+                        <p class="stat-value warning" id="missedContributions">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Missed Loan Payments</h3>
+                        <p class="stat-value warning" id="missedLoans">0</p>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <h3>Recent Activity</h3>
+                    <div id="recentActivityList" class="activity-list">
+                        <p class="empty-state">No activity yet</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MEMBERS TAB -->
+            <section id="members" class="tab-content">
+                <div class="section-header">
+                    <h2>Member Management</h2>
+                    <button class="btn-primary" id="showAddMemberForm">+ Add Member</button>
+                </div>
+
+                <form id="addMemberForm" class="form-container hidden">
+                    <div class="form-group">
+                        <label>Member Name</label>
+                        <input type="text" id="memberName" placeholder="Enter member name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Contribution (₹)</label>
+                        <input type="number" id="monthlyContribution" placeholder="Enter monthly contribution" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="memberEmail" placeholder="Enter email (optional)">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" id="memberPhone" placeholder="Enter phone (optional)">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Add Member</button>
+                        <button type="button" class="btn-secondary" id="cancelAddMember">Cancel</button>
+                    </div>
+                </form>
+
+                <div id="membersListContainer" class="table-responsive">
+                    <table id="membersList" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Monthly Contribution</th>
+                                <th>Total Paid</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="membersTableBody">
+                            <tr class="empty-state"><td colspan="4">No members added yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- CONTRIBUTIONS TAB -->
+            <section id="contributions" class="tab-content">
+                <div class="section-header">
+                    <h2>Monthly Contributions</h2>
+                    <button class="btn-primary" id="showAddContributionForm">+ Record Contribution</button>
+                </div>
+
+                <form id="addContributionForm" class="form-container hidden">
+                    <div class="form-group">
+                        <label>Select Member</label>
+                        <select id="contributionMember" required>
+                            <option value="">Choose a member...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Contribution Month</label>
+                        <input type="month" id="contributionMonth" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (₹)</label>
+                        <input type="number" id="contributionAmount" placeholder="Enter amount" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="contributionStatus">
+                            <option value="paid">Paid</option>
+                            <option value="missed">Missed</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Record Contribution</button>
+                        <button type="button" class="btn-secondary" id="cancelAddContribution">Cancel</button>
+                    </div>
+                </form>
+
+                <div class="filters">
+                    <input type="month" id="filterContributionMonth" placeholder="Filter by month">
+                    <select id="filterContributionStatus">
+                        <option value="">All Status</option>
+                        <option value="paid">Paid</option>
+                        <option value="missed">Missed</option>
+                        <option value="pending">Pending</option>
+                    </select>
+                </div>
+
+                <div id="contributionsListContainer" class="table-responsive">
+                    <table id="contributionsList" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Month</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contributionsTableBody">
+                            <tr class="empty-state"><td colspan="5">No contributions recorded yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- LOANS TAB -->
+            <section id="loans" class="tab-content">
+                <div class="section-header">
+                    <h2>Loan Management</h2>
+                    <button class="btn-primary" id="showAddLoanForm">+ Create Loan</button>
+                </div>
+
+                <form id="addLoanForm" class="form-container hidden">
+                    <div class="form-group">
+                        <label>Select Member</label>
+                        <select id="loanMember" required>
+                            <option value="">Choose a member...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Loan Amount (₹)</label>
+                        <input type="number" id="loanAmount" placeholder="Enter loan amount" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Loan Date</label>
+                        <input type="date" id="loanDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Interest Rate (%)</label>
+                        <input type="number" id="interestRate" placeholder="Enter interest rate" min="0" step="0.01" value="5">
+                    </div>
+                    <div class="form-group">
+                        <label>Repayment Period (months)</label>
+                        <input type="number" id="repaymentPeriod" placeholder="Enter repayment period" min="1" value="12">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Create Loan</button>
+                        <button type="button" class="btn-secondary" id="cancelAddLoan">Cancel</button>
+                    </div>
+                </form>
+
+                <div id="loansListContainer" class="table-responsive">
+                    <table id="loansList" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Loan Amount</th>
+                                <th>Interest Rate</th>
+                                <th>Total Interest</th>
+                                <th>Start Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loansTableBody">
+                            <tr class="empty-state"><td colspan="7">No loans created yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-header" style="margin-top: 2rem;">
+                    <h2>Loan Repayments</h2>
+                </div>
+
+                <form id="addRepaymentForm" class="form-container">
+                    <div class="form-group">
+                        <label>Select Loan</label>
+                        <select id="repaymentLoan" required>
+                            <option value="">Choose a loan...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Repayment Amount (₹)</label>
+                        <input type="number" id="repaymentAmount" placeholder="Enter repayment amount" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Repayment Date</label>
+                        <input type="date" id="repaymentDate" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Record Repayment</button>
+                    </div>
+                </form>
+
+                <div id="repaymentsListContainer" class="table-responsive">
+                    <table id="repaymentsList" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Loan Amount</th>
+                                <th>Repayment Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="repaymentsTableBody">
+                            <tr class="empty-state"><td colspan="6">No repayments recorded yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- REPORTS TAB -->
+            <section id="reports" class="tab-content">
+                <div class="section-header">
+                    <h2>Annual Reports</h2>
+                    <div class="report-filters">
+                        <label>Select Year:</label>
+                        <select id="reportYear">
+                            <option value="">Current Year</option>
+                        </select>
+                        <button class="btn-secondary" id="downloadReport">📥 Download Report</button>
+                    </div>
+                </div>
+
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>Contribution Summary</h3>
+                        <div id="contributionSummary">
+                            <p>Loading...</p>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <h3>Loan Summary</h3>
+                        <div id="loanSummary">
+                            <p>Loading...</p>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <h3>Year-End Interest Distribution</h3>
+                        <div id="interestSummary">
+                            <p>Loading...</p>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <h3>Missed Payments Summary</h3>
+                        <div id="missedPaymentsSummary">
+                            <p>Loading...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-details">
+                    <h3>Member Detailed Report</h3>
+                    <div id="memberDetailedReport" class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Total Contributions</th>
+                                    <th>Total Loans</th>
+                                    <th>Interest Earned</th>
+                                    <th>Missed Contributions</th>
+                                    <th>Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="memberDetailedBody">
+                                <tr class="empty-state"><td colspan="6">No data available</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for viewing details -->
+    <div id="detailsModal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="toast" class="toast hidden"></div>
+
+    <footer class="footer">
+        <p>&copy; 2026 Pay Club Tracker. All rights reserved.</p>
+        <button id="installBtn" class="btn-secondary hidden">📲 Install App</button>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
